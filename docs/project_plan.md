@@ -10,7 +10,7 @@ The project will be developed in phases, following the architecture finalized wi
 
 | Phase | Description | Status |
 |---|---|---|
-| Phase 1 | Project Setup | In Progress |
+| Phase 1 | Project Setup | Completed |
 | Phase 2 | PostgreSQL Database | Not Started |
 | Phase 3 | FastAPI Backend | Not Started |
 | Phase 4 | Groq API Integration | Not Started |
@@ -40,7 +40,7 @@ Tasks:
 - [x] Create GitHub repository.
 - [x] Connect local repository to GitHub.
 - [x] Create and push `main` and `feature-dev` branches.
-- [ ] Finalize and install required Python dependencies.
+- [x] Finalize and install required Python dependencies.
 
 ## Phase 2 – PostgreSQL Database
 
@@ -114,10 +114,10 @@ Tasks:
 
 ## Current Project Status
 
-**Current Phase:** Phase 1 – Project Setup
+**Current Phase:** Phase 2 – PostgreSQL Database
 
 **Completed:** Initial project structure, virtual environment, README, `.gitignore`, architecture documentation, project plan, database design, testing documentation, local Git repository, GitHub repository, and initial branch pushes.
 
 **Git Branch Strategy:** `main` is the stable branch. All ongoing development will take place on `feature-dev`.
 
-**Next Objective:** Finalize and install the minimum required Python dependencies before starting PostgreSQL database implementation.
+**Next Objective:** Create the PromptOps PostgreSQL database.
