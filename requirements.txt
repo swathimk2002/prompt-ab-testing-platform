@@ -1,0 +1,9 @@
+﻿fastapi
+uvicorn
+streamlit
+requests
+psycopg[binary]
+groq
+scipy
+python-dotenv
+pytest
