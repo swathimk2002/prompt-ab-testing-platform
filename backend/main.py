@@ -14,3 +14,8 @@ app = FastAPI(
 def home():
     """Return a welcome message from the PromptOps API."""
     return {"message": "Welcome to PromptOps API"}
+
+@app.get("/health")
+def health_check():
+    """Check whether the PromptOps API is running."""
+    return {"status": "healthy"}
