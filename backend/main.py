@@ -21,6 +21,11 @@ class PromptCreate(BaseModel):
     description: str | None = None
 
 
+class PromptVersionCreate(BaseModel):
+    """Define the information required to create a prompt version."""
+
+    prompt_content: str = Field(min_length=1)
+
 @app.get("/")
 def home():
     """Return a welcome message from the PromptOps API."""
@@ -64,7 +69,6 @@ def create_prompt(prompt: PromptCreate):
             detail="Unable to create prompt."
         )
 
-
 @app.get("/prompts")
 def get_prompts():
     """Retrieve all prompts stored in the database."""
@@ -94,4 +98,66 @@ def get_prompts():
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to retrieve prompts."
+        )
+@app.post(
+    "/prompts/{prompt_id}/versions",
+    status_code=status.HTTP_201_CREATED
+)
+def create_prompt_version(prompt_id: int, version: PromptVersionCreate):
+    """Create a new version of an existing prompt."""
+
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+
+                cur.execute(
+                    "SELECT prompt_id FROM prompts WHERE prompt_id = %s;",
+                    (prompt_id,)
+                )
+
+                if cur.fetchone() is None:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail="Prompt not found."
+                    )
+
+                cur.execute(
+                    """
+                    SELECT COALESCE(MAX(version_number), 0) + 1
+                    FROM prompt_versions
+                    WHERE prompt_id = %s;
+                    """,
+                    (prompt_id,)
+                )
+
+                next_version = cur.fetchone()[0]
+
+                cur.execute(
+                    """
+                    INSERT INTO prompt_versions
+                    (prompt_id, version_number, prompt_content)
+                    VALUES (%s, %s, %s)
+                    RETURNING version_id, prompt_id, version_number,
+                              prompt_content, created_at;
+                    """,
+                    (prompt_id, next_version, version.prompt_content)
+                )
+
+                new_version = cur.fetchone()
+
+        return {
+            "version_id": new_version[0],
+            "prompt_id": new_version[1],
+            "version_number": new_version[2],
+            "prompt_content": new_version[3],
+            "created_at": new_version[4]
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to create prompt version."
         )
