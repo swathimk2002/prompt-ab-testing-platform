@@ -63,3 +63,35 @@ def create_prompt(prompt: PromptCreate):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to create prompt."
         )
+
+
+@app.get("/prompts")
+def get_prompts():
+    """Retrieve all prompts stored in the database."""
+
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    SELECT prompt_id, prompt_name, description, created_at
+                    FROM prompts
+                    ORDER BY prompt_id;
+                """)
+
+                prompts = cur.fetchall()
+
+        return [
+            {
+                "prompt_id": prompt[0],
+                "prompt_name": prompt[1],
+                "description": prompt[2],
+                "created_at": prompt[3]
+            }
+            for prompt in prompts
+        ]
+
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to retrieve prompts."
+        )
